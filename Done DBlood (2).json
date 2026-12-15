@@ -1,0 +1,127 @@
+{
+  "name": "Done DBlood",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "d2768210-8f0d-44ad-90ca-474029e9d874",
+        "options": {}
+      },
+      "id": "c7aa4a13-cf51-46ab-a219-64f363e36d04",
+      "name": "Incoming Blood Request",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        -48,
+        336
+      ],
+      "webhookId": "d2768210-8f0d-44ad-90ca-474029e9d874"
+    },
+    {
+      "parameters": {
+        "functionCode": "// 🧠 Final Working Code — Robust to_number extraction for Split Out data\nconst input = $json;\n\n// Extract patient details safely\nconst patient_name = input.body?.patient_name || input.patient_name || \"Unknown\";\nconst patient_age = input.body?.age || input.patient_age || \"Not provided\";\nconst blood_group = input.body?.blood_type || input.blood_group || \"Unknown\";\nconst hospital = input.body?.hospital || input.hospital || \"Not specified\";\nconst reason = input.body?.reason || input.reason || \"Not mentioned\";\n\n// Handle donor phone correctly for all n8n structures\nconst to_number = input[\"body.donors\"]?.phone ||  // ✅ case after Split Out\n                  input.body_donors?.phone ||     // ✅ alternative structure\n                  input.body?.donors?.phone ||    // ✅ case before Split Out\n                  input.phone ||                  // fallback case\n                  \"+0000000000\";                  // default safety value\n\n// Twilio + Retell constants\nconst from_number = \"+18027222598\";\nconst agent_id = \"agent_e16c5e89cd0da0f030ab48d1f2\";\n\n// Create payload\nconst payload = {\n  from_number,\n  to_number,\n  agent_id,\n  metadata: {\n    patient_name,\n    patient_age,\n    blood_group,\n    hospital,\n    reason,\n  },\n};\n\n// ✅ Required by n8n: wrap in { json: ... }\nreturn [{ json: payload }];\n"
+      },
+      "id": "65aaa15c-5c88-482b-a916-700e7c3630e6",
+      "name": "Prepare Retell API Payload",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        352,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.retellai.com/v2/create-phone-call",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer key_2a2be6f2d60a3a4ea5812afb665f"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"from_number\": \"{{ $json.from_number }}\",\n  \"to_number\": \"{{ $json.to_number }}\",\n  \"agent_id\": \"{{ $json.agent_id }}\",\n  \"metadata\": {\n    \"patient_name\": \"{{ $json.metadata.patient_name }}\",\n    \"patient_age\": {{ $json.metadata.patient_age }},\n    \"blood_group\": \"{{ $json.metadata.blood_group }}\",\n    \"hospital\": \"{{ $json.metadata.hospital }}\",\n    \"reason\": \"{{ $json.metadata.reason }}\"\n  }\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        656,
+        336
+      ],
+      "id": "4a744f43-f6f5-4107-bac4-a3ec3e33ab6a",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "body.donors",
+        "include": "allOtherFields",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        192,
+        336
+      ],
+      "id": "a1189f11-4088-4bb9-8585-ba87c2d1b0b9",
+      "name": "Split Out"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Incoming Blood Request": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Retell API Payload": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Prepare Retell API Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "f27cb423-553a-456e-983e-b15474b225a7",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2bbbbf454e78f151559028c311ec5957c921fd8372d4f6793432d8a8c9b1db0f"
+  },
+  "id": "iwicPN7kcMJaZeEa",
+  "tags": []
+}
