@@ -15,7 +15,7 @@
         -48,
         336
       ],
-      "webhookId": "d2768210-8f0d-44ad-90ca-474029e9d874"
+      "webhookId": "xxxxxxx"
     },
     {
       "parameters": {
@@ -39,7 +39,7 @@
           "parameters": [
             {
               "name": "Authorization",
-              "value": "Bearer key_2a2be6f2d60a3a4ea5812afb665f"
+              "value": "Bearer key_xxxxx"
             },
             {
               "name": "Content-Type",
